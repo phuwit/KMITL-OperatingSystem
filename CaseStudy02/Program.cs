@@ -67,6 +67,7 @@
             if (!queued)
             {
                 i -= 1;
+                Console.WriteLine($"==Queue full @Thread {threadNo}==");
             }
             Thread.Sleep(5); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
         }
@@ -90,6 +91,7 @@
             if (!queued)
             {
                 i -= 1;
+                Console.WriteLine($"==Queue full @Thread {threadNo}==");
             }
             Thread.Sleep(7); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
         }
@@ -110,7 +112,7 @@
                 {
                     dequeued = true;
                     j = Dequeue();
-                    Console.WriteLine("Dequeued {0} @Thread {1}", j, threadNo);
+                    Console.WriteLine($"Dequeued {j} @Thread {threadNo}");
                 }
             }
             if (!dequeued)
