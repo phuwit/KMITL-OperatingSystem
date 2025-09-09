@@ -5,12 +5,12 @@ namespace OS_Problem_02
 {
     class Thread_safe_buffer
     {
-        static int[] TSBuffer = new int[10];
+        static readonly int[] TSBuffer = new int[10];
         static int Front = 0;
         static int Back = 0;
         static int Count = 0;
 
-        static void EnQueue(int eq)
+        static void Enqueue(int eq)
         {
             TSBuffer[Back] = eq;
             Back++;
@@ -18,7 +18,7 @@ namespace OS_Problem_02
             Count += 1;
         }
 
-        static int DeQueue()
+        static int Dequeue()
         {
             int x = 0;
             x = TSBuffer[Front];
@@ -28,54 +28,54 @@ namespace OS_Problem_02
             return x;
         }
 
-        static void th01(object t)
+        static void Enqueue1to50(object threadNo)
         {
             int i;
 
             for (i = 1; i < 51; i++)
             {
-                EnQueue(i);
+                Enqueue(i);
                 Thread.Sleep(5); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
             }
         }
 
-        static void th011(object t)
+        static void Enqueue100to150(object threadNo)
         {
             int i;
 
             for (i = 100; i < 151; i++)
             {
-                EnQueue(i);
+                Enqueue(i);
                 Thread.Sleep(7); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
             }
         }
 
 
-        static void th02(object t)
+        static void DequeueAndLog(object threadNo)
         {
             int i;
             int j;
 
             for (i=0; i< 60; i++)
             {
-                j = DeQueue();
-                Console.WriteLine("j={0}, thread:{1}", j, t);
+                j = Dequeue();
+                Console.WriteLine("j={0}, thread:{1}", j, threadNo);
                 Thread.Sleep(16); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
             }
         }
         static void Main(string[] args)
         {
-            Thread t1 = new Thread(th01);
-            Thread t11 = new Thread(th011);
-            Thread t2 = new Thread(th02);
-            Thread t21 = new Thread(th02);
-            Thread t22 = new Thread(th02);
+            Thread t1to50 = new Thread(() => Enqueue1to50());
+            Thread t100to150 = new Thread(() => Enqueue100to150());
+            Thread dequeue1 = new Thread(() => DequeueAndLog());
+            Thread dequeue2 = new Thread(() => DequeueAndLog());
+            Thread dequeue3 = new Thread(() => DequeueAndLog());
 
-            t1.Start(100);
-            t11.Start(200);
-            t2.Start(1);
-            t21.Start(2);
-            t22.Start(3);
+            t1to50.Start(100);
+            t100to150.Start(200);
+            dequeue1.Start(1);
+            dequeue2.Start(2);
+            dequeue3.Start(3);
         }
     }
 }
