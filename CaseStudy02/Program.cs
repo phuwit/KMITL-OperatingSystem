@@ -1,13 +1,14 @@
 ﻿class Program
 {
-    static readonly int[] TSBuffer = new int[10];
+    const int QUEUE_SIZE = 10;
+    static readonly int[] queue = new int[QUEUE_SIZE];
     static int Front = 0;
     static int Back = 0;
     static int Count = 0;
 
     static void Enqueue(int eq)
     {
-        TSBuffer[Back] = eq;
+        queue[Back] = eq;
         Back++;
         Back %= 10;
         Count += 1;
@@ -16,7 +17,7 @@
     static int Dequeue()
     {
         int x = 0;
-        x = TSBuffer[Front];
+        x = queue[Front];
         Front++;
         Front %= 10;
         Count -= 1;
@@ -51,20 +52,20 @@
         int i;
         int j;
 
-        for (i=0; i< 60; i++)
+        for (i = 0; i < 60; i++)
         {
             j = Dequeue();
-            Console.WriteLine("j={0}, thread:{1}", j, threadNo);
+            Console.WriteLine("Dequeued {0} @Thread {1}", j, threadNo);
             Thread.Sleep(16); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
         }
     }
     static void Main(string[] args)
     {
-        Thread enqueue1to50 = new Thread(() => Enqueue1to50(100));
-        Thread enqueue100to150 = new Thread(() => Enqueue100to150(200));
-        Thread dequeue1 = new Thread(() => DequeueAndLog(1));
-        Thread dequeue2 = new Thread(() => DequeueAndLog(2));
-        Thread dequeue3 = new Thread(() => DequeueAndLog(3));
+        Thread enqueue1to50 = new(() => Enqueue1to50(100));
+        Thread enqueue100to150 = new(() => Enqueue100to150(200));
+        Thread dequeue1 = new(() => DequeueAndLog(1));
+        Thread dequeue2 = new(() => DequeueAndLog(2));
+        Thread dequeue3 = new(() => DequeueAndLog(3));
 
         enqueue1to50.Start();
         enqueue100to150.Start();
