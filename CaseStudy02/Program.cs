@@ -1,6 +1,7 @@
 ﻿class Program
 {
     const int QUEUE_SIZE = 10;
+    static readonly Lock queueLock = new();
     static readonly int[] queue = new int[QUEUE_SIZE];
     static int Front = 0;
     static int Back = 0;
@@ -24,13 +25,49 @@
         return x;
     }
 
+    static bool Queueable()
+    {
+        if (Count < 10)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    static bool Dequeueable()
+    {
+        if (Count >= 1)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
     static void Enqueue1to50(object threadNo)
     {
         int i;
 
         for (i = 1; i < 51; i++)
         {
-            Enqueue(i);
+            bool queued = false;
+            lock (queueLock)
+            {
+                if (Queueable())
+                {
+                    Enqueue(i);
+                    queued = true;
+                }
+            }
+            if (!queued)
+            {
+                i -= 1;
+            }
             Thread.Sleep(5); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
         }
     }
@@ -41,7 +78,19 @@
 
         for (i = 100; i < 151; i++)
         {
-            Enqueue(i);
+            bool queued = false;
+            lock (queueLock)
+            {
+                if (Queueable())
+                {
+                    Enqueue(i);
+                    queued = true;
+                }
+            }
+            if (!queued)
+            {
+                i -= 1;
+            }
             Thread.Sleep(7); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
         }
     }
@@ -54,8 +103,24 @@
 
         for (i = 0; i < 60; i++)
         {
-            j = Dequeue();
-            Console.WriteLine("Dequeued {0} @Thread {1}", j, threadNo);
+            bool dequeued = false;
+            lock (queueLock)
+            {
+                if (Dequeueable())
+                {
+                    dequeued = true;
+                    j = Dequeue();
+                    Console.WriteLine("Dequeued {0} @Thread {1}", j, threadNo);
+                }
+            }
+            if (!dequeued)
+            {
+                i -= 1;
+            }
+            if (i > 0 && Count == 0)
+            {
+                return;
+            }
             Thread.Sleep(16); //ห้ามแก้ไขหรือเปลี่ยนแปลงบรรทัดนี้/Editing or Modification of this line is forbidden
         }
     }
